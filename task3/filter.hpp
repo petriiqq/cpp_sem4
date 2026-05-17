@@ -5,7 +5,7 @@
 #include "PointCloud.h"
 
 #include <string>
-#include <cmath>
+#include <memory>
 #include <unordered_map>
 
 namespace pointcloud_preprocessor
@@ -15,7 +15,7 @@ class FilterParametr {
 public:
     FilterParametr() {}
     FilterParametr(std::unordered_map<std::string, double> params) : params_(std::move(params)) {}
-    
+
     // Add new param or change exsistent
     void ChangeParam(const std::string& param_name, double param_val) {
         params_[param_name] = param_val;
@@ -36,38 +36,18 @@ private:
     std::unordered_map<std::string, double> params_;
 };
 
-/** \brief @b Filter represents the base filter class. 
+/** \brief @b Filter represents the base filter class.
  */
 class Filter
 {
 public:
   Filter(const std::string & filter_name = "pointcloud_preprocessor_filter") : filter_name_(filter_name), logger_(filter_name_) {}
-  
-  const std::string& GetFilterName() { return filter_name_; }
-  
-  double GetDistance(PointCloud* pc, size_t index) {
-      if (pc->pointcloud_type_ == "XYZIR") {
-          double x = pc->points_[index * pc->point_size_ + 0];
-          double y = pc->points_[index * pc->point_size_ + 1];
-          double z = pc->points_[index * pc->point_size_ + 2];
-          return std::hypot(x, y, z);
-      }
+  virtual ~Filter() = default;
 
-      return pc->points_[index * pc->point_size_ + 5];
-  }
-  
-  double GetAzimuth(PointCloud* pc, size_t index) {
-      if (pc->pointcloud_type_ == "XYZIR") {
-          double x = pc->points_[index * pc->point_size_ + 0];
-          double y = pc->points_[index * pc->point_size_ + 1];
-          return std::atan2(y, x);
-      }
+  const std::string& GetFilterName() const { return filter_name_; }
 
-      return pc->points_[index * pc->point_size_ + 6];
-  }
+  virtual std::unique_ptr<PointCloud> Apply(const PointCloud* pc) = 0;
 
-  virtual PointCloud* Apply(PointCloud* pc) = 0;
-  
   virtual void SetParams(const FilterParametr& param) {
       params_ = std::move(param);
   }
