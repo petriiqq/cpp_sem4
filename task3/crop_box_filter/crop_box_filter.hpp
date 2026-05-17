@@ -6,6 +6,7 @@
 #include "../filter.hpp"
 
 #include <vector>
+#include <memory>
 
 namespace pointcloud_preprocessor
 {
@@ -26,8 +27,8 @@ private:
 
 public:
   CropBoxFilter();
-  virtual PointCloud* Apply(PointCloud* pc);
-  virtual void SetParams(const FilterParametr& param);
+  std::unique_ptr<PointCloud> Apply(const PointCloud* pc) override;
+  void SetParams(const FilterParametr& param) override;
 };
 }  // namespace pointcloud_preprocessor
 
